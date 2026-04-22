@@ -1,65 +1,74 @@
+load("@rules_devicetree//devicetree:devicetree_library.bzl", "devicetree_library")
+load("//build/kernel/kleaf:kernel.bzl", "ddk_headers")
+load(":art.bzl", "define_art")
+load(":autogvm.bzl", "define_autogvm")
+load(":canoe.bzl", "define_canoe")
+load(":niobe.bzl", "define_niobe")
+load(":pineapple.bzl", "define_pineapple")
+load(":seraph.bzl", "define_seraph")
+load(":sun.bzl", "define_sun")
+load(":chora.bzl", "define_chora")
+load(":pebble-le.bzl", "define_pebble_le")
+load(":honu.bzl", "define_honu")
+
 package(
     default_visibility = [
         "//visibility:public",
     ],
 )
 
-load("//build/kernel/kleaf:kernel.bzl", "ddk_headers")
-
 driver_header_globs = [
     "include/uapi/synx/**/*.h",
     "include/uapi/synx/media/**/*.h",
     "msm/synx/**/*.h",
+    "dt-bindings/**/*.h",
 ]
 
 ddk_headers(
     name = "synx_headers",
     hdrs = glob(driver_header_globs),
     includes = [
+        ".",
         "include/uapi/synx",
         "include/uapi/synx/media",
         "msm/synx",
     ],
 )
 
-load(":pineapple.bzl", "define_pineapple")
+devicetree_library(
+    name = "synx_dt_headers",
+    hdrs = [
+        ":synx_headers",
+    ],
+    includes = [
+        ".",
+        "include/uapi/synx",
+        "include/uapi/synx/media",
+        "msm/synx",
+    ],
+    visibility = ["//visibility:public"],
+)
 
 define_pineapple()
 
-load(":niobe.bzl", "define_niobe")
-
 define_niobe()
-
-load(":sun.bzl", "define_sun")
 
 define_sun()
 
-load(":canoe.bzl", "define_canoe")
-
 define_canoe()
-
-load(":chora.bzl", "define_chora")
 
 define_chora()
 
-load(":pebble-le.bzl", "define_pebble_le")
-
 define_pebble_le()
-
-load(":seraph.bzl", "define_seraph")
 
 define_seraph()
 
-load(":art.bzl", "define_art")
-
 define_art("art")
-define_art("art16k")
 
-load(":autogvm.bzl", "define_autogvm")
+define_art("art16k")
 
 define_autogvm()
 
-load(":honu.bzl", "define_honu")
-
 define_honu("honu")
+
 define_honu("honu16k")
