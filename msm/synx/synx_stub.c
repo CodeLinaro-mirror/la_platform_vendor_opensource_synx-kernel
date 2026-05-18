@@ -58,7 +58,7 @@ static int __init synx_init(void)
 {
 	int rc;
 
-	synx_dev = kzalloc(sizeof(*synx_dev), GFP_KERNEL);
+	synx_dev = kzalloc_obj(*synx_dev, GFP_KERNEL);
 	if (IS_ERR_OR_NULL(synx_dev)) {
 		dprintk(SYNX_ERR, "synx_dev allocation failed\n");
 		return -SYNX_NOMEM;

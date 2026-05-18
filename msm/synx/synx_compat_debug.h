@@ -42,6 +42,27 @@ enum synx_debug_level {
 #define __synx_trace_puts(ip, buf) __trace_puts(ip, buf, strlen(buf))
 #endif
 
+/*
+ * kzalloc_obj()/kzalloc_objs() were introduced as part of the treewide
+ * kmalloc -> kmalloc_obj conversion. Some kernel trees already backport
+ * these into linux/slab.h ahead of the LINUX_VERSION_CODE bump, so guard
+ * on their actual presence rather than on version.
+ */
+#ifndef kzalloc_obj
+#define kzalloc_obj(_type, _flags) ({                              \
+	typeof(_type) *__synx_ptr = kzalloc(sizeof(_type), (_flags)); \
+	__synx_ptr;                                                    \
+})
+#endif
+
+#ifndef kzalloc_objs
+#define kzalloc_objs(_type, _count, _flags) ({                    \
+	typeof(_type) *__synx_ptr =                                   \
+		kcalloc((_count), sizeof(_type), (_flags));            \
+	__synx_ptr;                                                   \
+})
+#endif
+
 #define synx_ftrace_print(prefix, fmt, ...) do {                              \
 	char _sfp_buf[512];                                                       \
 	snprintf(_sfp_buf, sizeof(_sfp_buf), "%s: " fmt, prefix, ##__VA_ARGS__); \

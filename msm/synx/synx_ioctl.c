@@ -376,10 +376,12 @@ static int synx_handle_import_arr(
 		return -SYNX_INVALID;
 	}
 
-	arr = kcalloc(arr_info.num_objs,
-				sizeof(*arr), GFP_KERNEL);
-	if (IS_ERR_OR_NULL(arr))
+	arr = kzalloc_objs(*arr, arr_info.num_objs,
+				GFP_KERNEL);
+	if (IS_ERR_OR_NULL(arr)) {
+		dprintk(SYNX_ERR, "arr allocation failed\n");
 		return -ENOMEM;
+	}
 
 	if (copy_from_user(arr,
 			u64_to_user_ptr(arr_info.list),
@@ -471,10 +473,12 @@ static int synx_handle_import_arr_v2(
 		return -SYNX_INVALID;
 	}
 
-	arr_v2 = kcalloc(arr_info_v2.num_objs,
-				sizeof(*arr_v2), GFP_KERNEL);
-	if (IS_ERR_OR_NULL(arr_v2))
+	arr_v2 = kzalloc_objs(*arr_v2, arr_info_v2.num_objs,
+				GFP_KERNEL);
+	if (IS_ERR_OR_NULL(arr_v2)) {
+		dprintk(SYNX_ERR, "arr_v2 allocation failed\n");
 		return -ENOMEM;
+	}
 
 	if (copy_from_user(arr_v2,
 			u64_to_user_ptr(arr_info_v2.list),
@@ -595,9 +599,11 @@ static int synx_handle_signal_n(struct synx_private_ioctl_arg *k_ioctl,
 			|| signal_info.arr.list == 0)
 			return -SYNX_INVALID;
 
-		arr_params = kcalloc(signal_info.arr.num_objs, sizeof(*arr_params), GFP_KERNEL);
-		if (IS_ERR_OR_NULL(arr_params))
+		arr_params = kzalloc_objs(*arr_params, signal_info.arr.num_objs, GFP_KERNEL);
+		if (IS_ERR_OR_NULL(arr_params)) {
+			dprintk(SYNX_ERR, "arr_params allocation failed\n");
 			return -ENOMEM;
+		}
 
 		if (copy_from_user(arr_params,
 				u64_to_user_ptr(signal_info.arr.list),
@@ -608,8 +614,8 @@ static int synx_handle_signal_n(struct synx_private_ioctl_arg *k_ioctl,
 
 		params.type = SYNX_SIGNAL_ARR_PARAMS;
 		params.arr.num_fences = signal_info.arr.num_objs;
-		params.arr.list = kcalloc(params.arr.num_fences,
-				sizeof(struct synx_signal_indv_params), GFP_KERNEL);
+		params.arr.list = kzalloc_objs(struct synx_signal_indv_params,
+			params.arr.num_fences, GFP_KERNEL);
 		if (IS_ERR_OR_NULL(params.arr.list)) {
 			kfree(arr_params);
 			return -ENOMEM;
@@ -686,8 +692,8 @@ static int synx_handle_merge(struct synx_private_ioctl_arg *k_ioctl,
 	if (merge_info.num_objs >= SYNX_MAX_OBJS)
 		return -SYNX_INVALID;
 
-	h_synxs = kcalloc(merge_info.num_objs,
-				sizeof(*h_synxs), GFP_KERNEL);
+	h_synxs = kzalloc_objs(*h_synxs, merge_info.num_objs,
+				GFP_KERNEL);
 	if (IS_ERR_OR_NULL(h_synxs)) {
 		dprintk(SYNX_ERR, "h_synxs allocation failed\n");
 		return -ENOMEM;
@@ -739,8 +745,8 @@ static int synx_handle_merge_n(struct synx_private_ioctl_arg *k_ioctl,
 		if (merge_n_info.indv.num_objs >= SYNX_MAX_OBJS)
 			return -SYNX_INVALID;
 
-		h_synxs = kcalloc(merge_n_info.indv.num_objs,
-					sizeof(*h_synxs), GFP_KERNEL);
+		h_synxs = kzalloc_objs(*h_synxs, merge_n_info.indv.num_objs,
+					GFP_KERNEL);
 		if (IS_ERR_OR_NULL(h_synxs)) {
 			dprintk(SYNX_ERR, "h_synxs allocation failed\n");
 			return -ENOMEM;
@@ -846,9 +852,11 @@ static int synx_handle_async_wait_n(
 			|| user_data.arr.list == 0)
 			return -SYNX_INVALID;
 
-		arr_params = kcalloc(user_data.arr.num_objs, sizeof(*arr_params), GFP_KERNEL);
-		if (IS_ERR_OR_NULL(arr_params))
+		arr_params = kzalloc_objs(*arr_params, user_data.arr.num_objs, GFP_KERNEL);
+		if (IS_ERR_OR_NULL(arr_params)) {
+			dprintk(SYNX_ERR, "arr_params allocation failed\n");
 			return -ENOMEM;
+		}
 
 		if (copy_from_user(arr_params,
 				u64_to_user_ptr(user_data.arr.list),
@@ -858,8 +866,8 @@ static int synx_handle_async_wait_n(
 		}
 		params.type = user_data.type;
 		params.arr.num_fences = user_data.arr.num_objs;
-		params.arr.list = kcalloc(params.arr.num_fences,
-					sizeof(struct synx_callback_indv_params), GFP_KERNEL);
+		params.arr.list = kzalloc_objs(struct synx_callback_indv_params,
+			params.arr.num_fences, GFP_KERNEL);
 		if (IS_ERR_OR_NULL(params.arr.list)) {
 			kfree(arr_params);
 			return -ENOMEM;
@@ -958,9 +966,11 @@ static int synx_handle_cancel_async_wait_n(
 		if (user_data.arr.num_objs >= SYNX_MAX_OBJS || user_data.arr.num_objs == 0
 			|| user_data.arr.list == 0)
 			return -SYNX_INVALID;
-		arr_params = kcalloc(user_data.arr.num_objs, sizeof(*arr_params), GFP_KERNEL);
-		if (IS_ERR_OR_NULL(arr_params))
+		arr_params = kzalloc_objs(*arr_params, user_data.arr.num_objs, GFP_KERNEL);
+		if (IS_ERR_OR_NULL(arr_params)) {
+			dprintk(SYNX_ERR, "arr allocation failed\n");
 			return -ENOMEM;
+		}
 
 		if (copy_from_user(arr_params,
 				u64_to_user_ptr(user_data.arr.list),
@@ -970,8 +980,8 @@ static int synx_handle_cancel_async_wait_n(
 		}
 		params.type = user_data.type;
 		params.arr.num_fences = user_data.arr.num_objs;
-		params.arr.list = kcalloc(params.arr.num_fences,
-					sizeof(struct synx_callback_indv_params), GFP_KERNEL);
+		params.arr.list = kzalloc_objs(struct synx_callback_indv_params,
+			params.arr.num_fences, GFP_KERNEL);
 		if (IS_ERR_OR_NULL(params.arr.list)) {
 			kfree(arr_params);
 			return -ENOMEM;
@@ -1099,10 +1109,12 @@ static int synx_handle_release_n(struct synx_private_ioctl_arg *k_ioctl,
 			|| arr_info.arr.list == 0)
 			return -SYNX_INVALID;
 
-		arr = kcalloc(arr_info.arr.num_objs,
-					sizeof(*arr), GFP_KERNEL);
-		if (IS_ERR_OR_NULL(arr))
+		arr = kzalloc_objs(*arr, arr_info.arr.num_objs,
+					GFP_KERNEL);
+		if (IS_ERR_OR_NULL(arr)) {
+			dprintk(SYNX_ERR, "arr allocation failed\n");
 			return -ENOMEM;
+		}
 
 		if (copy_from_user(arr,
 				u64_to_user_ptr(arr_info.arr.list),
@@ -1113,8 +1125,8 @@ static int synx_handle_release_n(struct synx_private_ioctl_arg *k_ioctl,
 
 		params.type = SYNX_RELEASE_ARR_PARAMS;
 		params.arr.num_objs = arr_info.arr.num_objs;
-		params.arr.list = kcalloc(params.arr.num_objs,
-					sizeof(struct synx_release_indv_params), GFP_KERNEL);
+		params.arr.list = kzalloc_objs(struct synx_release_indv_params, params.arr.num_objs,
+					GFP_KERNEL);
 		if (IS_ERR_OR_NULL(params.arr.list)) {
 			kfree(arr);
 			return -ENOMEM;
@@ -1248,9 +1260,11 @@ static int synx_handle_get_sys_info(struct synx_private_ioctl_arg *k_ioctl)
 			(u32)info.num_dwords, SYNX_CAPABILITY_DWORDS);
 		}
 
-			caps = kcalloc((u32)info.num_dwords, sizeof(u32), GFP_KERNEL);
-			if (IS_ERR_OR_NULL(caps))
+			caps = kzalloc_objs(u32, (u32)info.num_dwords, GFP_KERNEL);
+			if (IS_ERR_OR_NULL(caps)) {
+				dprintk(SYNX_ERR, "caps allocation failed\n");
 				return -ENOMEM;
+			}
 
 			params.type = SYNX_GET_CAPABILITY;
 			params.num_dwords = info.num_dwords;

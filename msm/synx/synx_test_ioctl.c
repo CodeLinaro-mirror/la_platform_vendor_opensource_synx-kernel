@@ -322,7 +322,7 @@ static int synx_test_open(struct inode *inode, struct file *pfile)
 {
 	struct synx_test_session *session;
 
-	session = kzalloc(sizeof(*session), GFP_KERNEL);
+	session = kzalloc_obj(*session, GFP_KERNEL);
 	if (IS_ERR_OR_NULL(session)) {
 		dprintk(SYNX_ERR, "synx test session allocation failed\n");
 		return -SYNX_NOMEM;
@@ -374,13 +374,13 @@ static struct dma_fence *synx_dma_fence_util_init(u64 context)
 	int rc = 0;
 	u64 seq = 0;
 
-	fence_lock = kzalloc(sizeof(*fence_lock), GFP_KERNEL);
+	fence_lock = kzalloc_obj(*fence_lock, GFP_KERNEL);
 	if (IS_ERR_OR_NULL(fence_lock)) {
 		dprintk(SYNX_ERR, "Unable to allocate memory\n");
 		return ERR_PTR(-SYNX_NOMEM);
 	}
 
-	fence = kzalloc(sizeof(*fence), GFP_KERNEL);
+	fence = kzalloc_obj(*fence, GFP_KERNEL);
 	if (IS_ERR_OR_NULL(fence)) {
 		kfree(fence_lock);
 		dprintk(SYNX_ERR, "Unable to allocate memory\n");
@@ -394,7 +394,7 @@ static struct dma_fence *synx_dma_fence_util_init(u64 context)
 	/* move synx to ACTIVE state and register cb */
 	dma_fence_enable_sw_signaling(fence);
 
-	fence_cb = kzalloc(sizeof(*fence_cb), GFP_KERNEL);
+	fence_cb = kzalloc_obj(*fence_cb, GFP_KERNEL);
 	if (IS_ERR_OR_NULL(fence_cb)) {
 		dprintk(SYNX_ERR, "Unable to allocate memory\n");
 		dma_fence_put(fence);
@@ -474,9 +474,11 @@ static int synx_dma_array_fence_create(struct synx_dma_array_create_params *para
 	u64 seq;
 
 	// Create dma_fence array
-	fences = kcalloc(params->num_fences, sizeof(*fences), GFP_KERNEL);
-	if (IS_ERR_OR_NULL(fences))
+	fences = kzalloc_objs(*fences, params->num_fences, GFP_KERNEL);
+	if (IS_ERR_OR_NULL(fences)) {
+		dprintk(SYNX_ERR, "Unable to allocate memory\n");
 		return -SYNX_INVALID;
+	}
 
 	// Take reference on child dma-fences
 	for (i = 0; i < params->num_fences; i++) {
@@ -513,7 +515,7 @@ static int synx_dma_array_fence_create(struct synx_dma_array_create_params *para
 	/* move synx to ACTIVE state and register cb */
 	dma_fence_enable_sw_signaling(fence);
 
-	fence_cb = kzalloc(sizeof(*fence_cb), GFP_KERNEL);
+	fence_cb = kzalloc_obj(*fence_cb, GFP_KERNEL);
 
 	if (IS_ERR_OR_NULL(fence_cb)) {
 		dprintk(SYNX_ERR, "Unable to allocate memory\n");
@@ -572,9 +574,11 @@ static int synx_handle_dma_create(
 		params.type = SYNX_DMA_CREATE_INDV_PARAMS;
 		params.indv.dma_fence = NULL;
 	} else if (dma_create_info.type == SYNX_DMA_CREATE_ARR_PARAMS) {
-		dma_list = kcalloc(dma_create_info.arr.num_objs, sizeof(*dma_list), GFP_KERNEL);
-		if (IS_ERR_OR_NULL(dma_list))
+		dma_list = kzalloc_objs(*dma_list, dma_create_info.arr.num_objs, GFP_KERNEL);
+		if (IS_ERR_OR_NULL(dma_list)) {
+			dprintk(SYNX_ERR, "dma_list allocation failed\n");
 			return -SYNX_NOMEM;
+		}
 
 		if (copy_from_user(dma_list,
 			u64_to_user_ptr(dma_create_info.arr.list),
@@ -592,8 +596,8 @@ static int synx_handle_dma_create(
 
 		params.type = SYNX_DMA_CREATE_ARR_PARAMS;
 		params.arr.num_fences = dma_create_info.arr.num_objs;
-		params.arr.list = kcalloc(params.arr.num_fences,
-			sizeof(struct synx_dma_create_indv_params), GFP_KERNEL);
+		params.arr.list = kzalloc_objs(struct synx_dma_create_indv_params,
+			params.arr.num_fences, GFP_KERNEL);
 
 		if (IS_ERR_OR_NULL(params.arr.list)) {
 			dprintk(SYNX_ERR, "Failed to allocate memory for dma fence array\n");
@@ -675,8 +679,8 @@ static int synx_handle_dma_array_create(
 		return -EFAULT;
 
 
-	child_dma_fds = kcalloc(dma_array_info.num_objs,
-		sizeof(int32_t), GFP_KERNEL);
+	child_dma_fds = kzalloc_objs(int32_t, dma_array_info.num_objs,
+		GFP_KERNEL);
 	if (IS_ERR_OR_NULL(child_dma_fds)) {
 		dprintk(SYNX_ERR, "Memory allocation failed\n");
 		return -SYNX_NOMEM;
@@ -696,8 +700,8 @@ static int synx_handle_dma_array_create(
 		return -SYNX_INVALID;
 	}
 
-	child_dma_fence_list = kcalloc(dma_array_info.num_objs,
-		sizeof(struct dma_fence), GFP_KERNEL);
+	child_dma_fence_list = kzalloc_objs(*child_dma_fence_list, dma_array_info.num_objs,
+		GFP_KERNEL);
 
 	if (IS_ERR_OR_NULL(child_dma_fence_list)) {
 		dprintk(SYNX_ERR, "Memory allocation failed\n");
