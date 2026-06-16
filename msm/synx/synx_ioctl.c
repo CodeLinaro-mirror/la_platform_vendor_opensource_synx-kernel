@@ -121,7 +121,6 @@ static int synx_handle_create(struct synx_private_ioctl_arg *k_ioctl,
 	struct synx_session *session)
 {
 	int result;
-	int csl_fence;
 	struct synx_create_v2 create_info;
 	struct synx_create_params params = {0};
 
@@ -137,8 +136,9 @@ static int synx_handle_create(struct synx_private_ioctl_arg *k_ioctl,
 	params.name = create_info.name;
 	params.flags = create_info.flags;
 	if (create_info.flags & SYNX_CREATE_CSL_FENCE) {
-		csl_fence = create_info.desc.id[0];
-		params.fence = &csl_fence;
+		dprintk(SYNX_ERR,
+			"SYNX_CREATE_CSL_FENCE is deprecated, not supported\n");
+		return -SYNX_NOSUPPORT;
 	}
 	result = synx_create(session, &params);
 
@@ -554,6 +554,18 @@ static int synx_handle_export(struct synx_private_ioctl_arg *k_ioctl,
 	struct synx_session *session)
 {
 	return -SYNX_INVALID;
+}
+
+/*
+ * bind is no longer supported. This stub is independent of the
+ * synx_bind() symbol in synx-core (kept there only for KMI/module
+ * compatibility) - keep both returning -SYNX_NOSUPPORT if either changes.
+ */
+static int synx_handle_bind(struct synx_private_ioctl_arg *k_ioctl,
+	struct synx_session *session)
+{
+	dprintk(SYNX_ERR, "SYNX_BIND is deprecated, not supported\n");
+	return -SYNX_NOSUPPORT;
 }
 
 static int synx_handle_signal(struct synx_private_ioctl_arg *k_ioctl,
@@ -1041,26 +1053,6 @@ static int synx_handle_poll_read(struct synx_private_ioctl_arg *k_ioctl,
 	return k_ioctl->result;
 }
 
-static int synx_handle_bind(struct synx_private_ioctl_arg *k_ioctl,
-	struct synx_session *session)
-{
-	struct synx_bind_v2 synx_bind_info;
-
-	if (k_ioctl->size != sizeof(synx_bind_info))
-		return -SYNX_INVALID;
-
-	if (copy_from_user(&synx_bind_info,
-			u64_to_user_ptr(k_ioctl->ioctl_ptr),
-			k_ioctl->size))
-		return -EFAULT;
-
-	k_ioctl->result = synx_bind(session,
-		synx_bind_info.synx_obj,
-		synx_bind_info.ext_sync_desc);
-
-	return k_ioctl->result;
-}
-
 static int synx_handle_release(struct synx_private_ioctl_arg *k_ioctl,
 	struct synx_session *session)
 {
@@ -1289,7 +1281,7 @@ static const synx_ioctl_handler synx_table[] = {
 	[SYNX_REGISTER_PAYLOAD]     = synx_handle_async_wait,
 	[SYNX_DEREGISTER_PAYLOAD]   = synx_handle_cancel_async_wait,
 	[SYNX_WAIT]                 = synx_handle_wait,
-	[SYNX_BIND]                 = synx_handle_bind,
+	[SYNX_BIND]                 = synx_handle_bind, /* deprecated, not supported */
 	[SYNX_GETSTATUS]            = synx_handle_getstatus,
 	[SYNX_IMPORT]               = synx_handle_import,
 	[SYNX_EXPORT]               = synx_handle_export,

@@ -148,9 +148,7 @@ struct synx_get_sys_info_params {
  * SYNX_CREATE_DMA_FENCE    : Create a synx object by wrapping the provided dma fence.
  *                            Need to pass the dma_fence ptr through fence variable
  *                            if this flag is set. (NOT SUPPORTED)
- * SYNX_CREATE_CSL_FENCE    : Create a synx object with provided csl fence.
- *                            Establishes interop with the csl fence through
- *                            bind operations. (NOT SUPPORTED)
+ * SYNX_CREATE_CSL_FENCE    : Deprecated. (NOT SUPPORTED)
  */
 enum synx_create_flags {
 	SYNX_CREATE_LOCAL_FENCE  = 0x01,
@@ -275,6 +273,7 @@ typedef void (*synx_user_callback_t)(u32 h_synx, int status, void *data);
 /**
  * struct bind_operations - Function pointers that need to be defined
  *    to achieve bind functionality for external fence with synx obj
+ *    DEPRECATED: bind is no longer supported.
  *
  * @register_callback   : Function to register with external sync object
  * @deregister_callback : Function to deregister with external sync object
@@ -292,7 +291,8 @@ struct bind_operations {
 };
 
 /**
- * synx_bind_client_type : External fence supported for bind (NOT SUPPORTED)
+ * synx_bind_client_type : External fence supported for bind
+ *                          DEPRECATED: bind is no longer supported.
  *
  * SYNX_TYPE_CSL : Camera CSL fence
  * SYNX_MAX_BIND_TYPES : Used for internal checks
@@ -303,7 +303,8 @@ enum synx_bind_client_type {
 };
 
 /**
- * struct synx_register_params - External registration parameters  (NOT SUPPORTED)
+ * struct synx_register_params - External registration parameters
+ *                                DEPRECATED: bind is no longer supported.
  *
  * @ops  : Bind operations struct
  * @name : External client name
@@ -577,7 +578,7 @@ struct synx_initialization_params {
  *             Only first 64 bytes are accepted,
  *             rest will be ignored
  * @h_synx   : Pointer to synx object handle (filled by function)
- * @fence    : Pointer to external dma fence or csl fence. (NOT SUPPORTED)
+ * @fence    : Pointer to external dma fence. (NOT SUPPORTED)
  * @flags    : Synx flags for customization
  */
 
@@ -1144,7 +1145,8 @@ struct synx_ops {
 
 /* Kernel APIs */
 
-/* synx_register_ops - Register operations for external synchronization  (NOT SUPPORTED)
+/* synx_register_ops - Register operations for external synchronization
+ *                      DEPRECATED: bind is no longer supported.
  *
  * Register with synx for enabling external synchronization through bind
  *
@@ -1159,7 +1161,8 @@ struct synx_ops {
 int synx_register_ops(const struct synx_register_params *params);
 
 /**
- * synx_deregister_ops - De-register external synchronization operations  (NOT SUPPORTED)
+ * synx_deregister_ops - De-register external synchronization operations
+ *                        DEPRECATED: bind is no longer supported.
  *
  * @param params : Pointer to register params
  *
@@ -1275,8 +1278,7 @@ int synx_cancel_async_wait_n(struct synx_session *session,
 /**
  * synx_signal - Signals a synx object with the status argument.
  *
- * This function will signal the synx object referenced by h_synx
- * and invoke any external binding synx objs.
+ * This function will signal the synx object referenced by h_synx.
  * The status parameter will indicate whether the entity
  * performing the signaling wants to convey an error case or a success case.
  *

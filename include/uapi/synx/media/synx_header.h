@@ -99,9 +99,10 @@ struct synx_external_desc {
 
 /**
  * struct synx_bind - info for binding two synx objects
+ *                     DEPRECATED: bind is no longer supported.
  *
  * @synx_obj      : Synx object
- * @Reserved      : Reserved
+ * @reserved      : Reserved
  * @ext_sync_desc : External synx to bind to
  *
  */
@@ -302,12 +303,12 @@ struct synx_external_desc_v2 {
 };
 
 /**
- * struct synx_bind - info for binding two synx objects
+ * struct synx_bind_v2 - info for binding two synx objects
+ *                       DEPRECATED: bind is no longer supported.
  *
  * @synx_obj      : Synx object
- * @Reserved      : Reserved
+ * @reserved      : Reserved
  * @ext_sync_desc : External synx to bind to
- *
  */
 struct synx_bind_v2 {
 	__u32 synx_obj;
@@ -615,7 +616,7 @@ struct synx_get_sys_info {
 #define SYNX_REGISTER_PAYLOAD                4
 #define SYNX_DEREGISTER_PAYLOAD              5
 #define SYNX_WAIT                            6
-#define SYNX_BIND                            7
+#define SYNX_BIND                            7  /* deprecated, not supported */
 #define SYNX_ADDREFCOUNT                     8
 #define SYNX_GETSTATUS                       9
 #define SYNX_IMPORT                          10
