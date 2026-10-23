@@ -8,6 +8,7 @@
 #include <linux/module.h>
 #include <linux/sync_file.h>
 #include <linux/uaccess.h>
+#include <linux/version.h>
 #include <linux/vmalloc.h>
 
 #include "synx_internal.h"
@@ -493,12 +494,17 @@ static int synx_dma_array_fence_create(struct synx_dma_array_create_params *para
 	seq = atomic64_inc_return(&test_dma_seq_counter);
 
 	// Create a dma array
+#if (KERNEL_VERSION(7, 2, 0) <= LINUX_VERSION_CODE)
+	new_array = dma_fence_array_create(params->num_fences, fences,
+		context, seq);
+#else
 	if (params->flags == SYNX_DMA_ARRAY_SIGNAL_ANY)
 		new_array = dma_fence_array_create(params->num_fences, fences,
 			context, seq, true);
 	else
 		new_array = dma_fence_array_create(params->num_fences, fences,
 			context, seq, false);
+#endif
 
 	if (IS_ERR_OR_NULL(new_array)) {
 		dprintk(SYNX_ERR, "Failed to create dma_fence_array\n");
