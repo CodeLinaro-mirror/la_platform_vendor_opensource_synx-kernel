@@ -78,10 +78,6 @@ void synx_util_default_user_callback(u32 h_synx,
 
 void synx_util_user_callback_v2(struct synx_callback_response *cb_response);
 
-int synx_bind(struct synx_session *session,
-	u32 h_synx,
-	struct synx_external_desc_v2 external_sync);
-
 int synx_internal_poll_read(struct synx_session *session,
 	struct synx_userpayload_indv_info *info);
 
@@ -125,13 +121,6 @@ static inline void synx_util_default_user_callback(u32 h_synx,
 
 static inline void synx_util_user_callback_v2(struct synx_callback_response *cb_response)
 {
-}
-
-static inline int synx_bind(struct synx_session *session,
-	u32 h_synx,
-	struct synx_external_desc_v2 external_sync)
-{
-	return -SYNX_INVALID;
 }
 
 // Stub wrapper for read operation
